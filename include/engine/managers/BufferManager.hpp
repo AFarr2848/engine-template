@@ -10,7 +10,7 @@ class WorldData;
 
 class BufferManager {
  public:
-  BufferManager(VulkanContext& ctx) : ctx(ctx) {}
+  BufferManager(VulkanContext& ctx, TimingData& tim) : ctx(ctx), tim(tim) {}
 
   void createMeshBuffer(std::vector<Vertex> vertices,
                         std::vector<uint32_t> indices);
@@ -20,6 +20,16 @@ class BufferManager {
 
   void createWorldBuffer();
   void updateWorldBuffer(WorldData data);
+
+  void createDeviceAddressBuffer();
+  void createStagingBuffer();
+
+  void uploadData(void* data, uint64_t size, vk::raii::Buffer& dstBuffer);
+  void uploadData(void* data1,
+                  void* data2,
+                  uint64_t size1,
+                  uint64_t size2,
+                  vk::raii::Buffer& dstBuffer);
 
   // Contains vertices and indices
   uint64_t meshBufferAddress;
@@ -33,15 +43,29 @@ class BufferManager {
   uint64_t worldBufferAddress;
   vk::raii::Buffer worldBuffer = nullptr;
 
+  // Contains device addresses for the other buffers
+  uint64_t deviceAddressBufferAddress;
+  vk::raii::Buffer deviceAddressBuffer = nullptr;
+
+  uint64_t lightBufferAddress;
+  vk::raii::Buffer lightBuffer = nullptr;
+
+  vk::raii::Buffer stagingBuffer = nullptr;
+  const uint32_t stagingBufferSize = 1024 * 1024 * 10;  // 10 MB
+
   vk::DeviceSize verticesSize;
   vk::DeviceSize indicesSize;
 
  private:
   VulkanContext& ctx;
+  TimingData& tim;
 
   vk::raii::DeviceMemory meshBufferMemory = nullptr;
   vk::raii::DeviceMemory transformBufferMemory = nullptr;
   vk::raii::DeviceMemory worldBufferMemory = nullptr;
+  vk::raii::DeviceMemory deviceAddressBufferMemory = nullptr;
+  vk::raii::DeviceMemory stagingBufferMemory = nullptr;
+  vk::raii::DeviceMemory lightBufferMemory = nullptr;
   size_t transformSize;
 };
 }  // namespace Fe::Engine

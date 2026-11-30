@@ -27,7 +27,7 @@ void Engine::startEngine() {
   swp = std::make_unique<Swapchain>(*win, *ctx);
   tim = std::make_unique<TimingData>(*ctx, *swp);
   shaderMan = std::make_unique<ShaderManager>(*ctx);
-  bufferMan = std::make_unique<BufferManager>(*ctx);
+  bufferMan = std::make_unique<BufferManager>(*ctx, *tim);
   texMan = std::make_unique<TextureManager>(*ctx, *tim);
   world = std::make_unique<World>(*inputHelper);
 
@@ -36,6 +36,8 @@ void Engine::startEngine() {
   swp->init();
   tim->init();
   world->init();
+
+  bufferMan->createStagingBuffer();
 
   texMan->loadTextures();
   texMan->addTextureFromColor(glm::vec3(1.0f, 0.0f, 1.0f), "pink");
@@ -66,6 +68,7 @@ void Engine::startEngine() {
   bufferMan->createTransformBuffer(sizeof(glm::mat4) *
                                    world->transforms.size());
   bufferMan->createWorldBuffer();
+  bufferMan->createDeviceAddressBuffer();
 
   std::cout << "Loading textures..." << std::endl;
   ctx->createPipelineLayout(texMan->texSetLayout);

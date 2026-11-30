@@ -54,4 +54,18 @@ struct FrameContext {
   uint64_t screenWidth;
   uint64_t screenHeight;
 };
+
+enum LightType : int32_t { POINTLIGHT, SPOTLIGHT, DIRLIGHT };
+
+struct alignas(16) SSBOLight {
+  glm::vec3 pos;
+  float _pad0 = 0;
+  glm::vec3 dir;
+  float _pad1;
+  glm::vec3 color;
+  int32_t type;
+  float param1 = 0;
+  float param2 = 0;
+};
+
 }  // namespace Fe::Engine

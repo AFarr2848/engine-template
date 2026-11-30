@@ -8,6 +8,31 @@
 #include "vulkan/vulkan.hpp"
 using namespace Fe::Engine;
 
+void BufferManager::createStagingBuffer() {
+  ctx.createBuffer(stagingBufferSize, vk::BufferUsageFlagBits::eTransferSrc,
+                   vk::MemoryPropertyFlagBits::eHostVisible |
+                       vk::MemoryPropertyFlagBits::eHostCoherent,
+                   {}, stagingBuffer, stagingBufferMemory);
+}
+
+void BufferManager::createDeviceAddressBuffer() {
+  ctx.createBuffer(sizeof(uint64_t) * 3,
+                   vk::BufferUsageFlagBits::eStorageBuffer |
+                       vk::BufferUsageFlagBits::eShaderDeviceAddress |
+                       vk::BufferUsageFlagBits::eTransferDst,
+                   vk::MemoryPropertyFlagBits::eDeviceLocal,
+                   {.flags = vk::MemoryAllocateFlagBits::eDeviceAddress},
+                   deviceAddressBuffer, deviceAddressBufferMemory);
+
+  std::vector<uint64_t> bufferAddresses = {
+      meshBufferAddress, transformBufferAddress, worldBufferAddress};
+
+  uploadData(bufferAddresses.data(), sizeof(uint64_t) * 3, deviceAddressBuffer);
+
+  deviceAddressBufferAddress =
+      ctx.device.getBufferAddress({.buffer = deviceAddressBuffer});
+}
+
 void BufferManager::createWorldBuffer() {
   ctx.createBuffer(sizeof(WorldData),
                    vk::BufferUsageFlagBits::eStorageBuffer |
@@ -40,10 +65,9 @@ void BufferManager::updateWorldBuffer(WorldData worldData) {
 void BufferManager::createTransformBuffer(size_t size) {
   ctx.createBuffer(size,
                    vk::BufferUsageFlagBits::eStorageBuffer |
-                       vk::BufferUsageFlagBits::eShaderDeviceAddress,
-                   vk::MemoryPropertyFlagBits::eDeviceLocal |
-                       vk::MemoryPropertyFlagBits::eHostVisible |
-                       vk::MemoryPropertyFlagBits::eHostCoherent,
+                       vk::BufferUsageFlagBits::eShaderDeviceAddress |
+                       vk::BufferUsageFlagBits::eTransferDst,
+                   vk::MemoryPropertyFlagBits::eDeviceLocal,
                    {.flags = vk::MemoryAllocateFlagBits::eDeviceAddress},
                    transformBuffer, transformBufferMemory);
   transformBufferAddress =
@@ -53,48 +77,100 @@ void BufferManager::createTransformBuffer(size_t size) {
 
 void BufferManager::updateTransformBuffer(std::vector<glm::mat4>& transforms) {
   assert(sizeof(glm::mat4) * transforms.size() == transformSize);
-
-  void* data = ctx.device.mapMemory2({
-      .memory = transformBufferMemory,
-      .offset = 0,
-      .size = transformSize,
-  });
-
-  // literally just copy it in because it's eHostVisible and eDeviceLocal
-  memcpy(data, transforms.data(), transformSize);
-
-  ctx.device.unmapMemory2({.memory = transformBufferMemory});
+  uploadData(transforms.data(), sizeof(glm::mat4) * transforms.size(),
+             transformBuffer);
 }
 
 void BufferManager::createMeshBuffer(std::vector<Vertex> vertices,
                                      std::vector<uint32_t> indices) {
-  // find sizes of buffers
   verticesSize = sizeof(vertices[0]) * vertices.size();
   indicesSize = sizeof(indices[0]) * indices.size();
 
-  // makea da buffer
   ctx.createBuffer(verticesSize + indicesSize,
                    vk::BufferUsageFlagBits::eShaderDeviceAddress |
                        vk::BufferUsageFlagBits::eIndexBuffer |
-                       vk::BufferUsageFlagBits::eStorageBuffer,
-                   vk::MemoryPropertyFlagBits::eHostVisible |
-                       vk::MemoryPropertyFlagBits::eDeviceLocal |
-                       vk::MemoryPropertyFlagBits::eHostCoherent,
+                       vk::BufferUsageFlagBits::eStorageBuffer |
+                       vk::BufferUsageFlagBits::eTransferDst,
+                   vk::MemoryPropertyFlagBits::eDeviceLocal,
                    {.flags = vk::MemoryAllocateFlagBits::eDeviceAddress},
                    meshBuffer, meshBufferMemory);
 
-  // map memory so CPU can see
-  void* data = ctx.device.mapMemory2({
-      .memory = meshBufferMemory,
+  uploadData(vertices.data(), indices.data(), verticesSize, indicesSize,
+             meshBuffer);
+
+  meshBufferAddress = ctx.device.getBufferAddress({.buffer = meshBuffer});
+}
+
+void BufferManager::uploadData(void* data,
+                               uint64_t size,
+                               vk::raii::Buffer& dstBuffer) {
+  assert(size <= stagingBufferSize);
+
+  void* mappedData = ctx.device.mapMemory2({
+      .memory = stagingBufferMemory,
       .offset = 0,
-      .size = verticesSize + indicesSize,
+      .size = size,
   });
 
-  // literally just copy it in because it's eHostVisible and eDeviceLocal
-  memcpy(data, vertices.data(), verticesSize);
-  void* indicesDest = static_cast<char*>(data) + verticesSize;
-  memcpy(indicesDest, indices.data(), indicesSize);
+  memcpy(mappedData, data, size);
 
-  ctx.device.unmapMemory2({.memory = meshBufferMemory});
-  meshBufferAddress = ctx.device.getBufferAddress({.buffer = meshBuffer});
+  vk::BufferCopy2 copyRegion{};
+  copyRegion.sType = vk::StructureType::eBufferCopy2;
+  copyRegion.pNext = nullptr;
+  copyRegion.srcOffset = 0;
+  copyRegion.dstOffset = 0;
+  copyRegion.size = size;
+
+  vk::CopyBufferInfo2 copyInfo{};
+  copyInfo.sType = vk::StructureType::eCopyBufferInfo2;
+  copyInfo.pNext = nullptr;
+  copyInfo.srcBuffer = *stagingBuffer;
+  copyInfo.dstBuffer = *dstBuffer;
+  copyInfo.regionCount = 1;
+  copyInfo.pRegions = &copyRegion;
+
+  auto cmd = tim.beginSingleTimeCommands();
+  cmd->copyBuffer2(copyInfo);
+  tim.endSingleTimeCommands(*cmd);
+
+  ctx.device.unmapMemory2({.memory = stagingBufferMemory});
+}
+
+void BufferManager::uploadData(void* data1,
+                               void* data2,
+                               uint64_t size1,
+                               uint64_t size2,
+                               vk::raii::Buffer& dstBuffer) {
+  assert(size1 + size2 <= stagingBufferSize);
+
+  void* mappedData = ctx.device.mapMemory2({
+      .memory = stagingBufferMemory,
+      .offset = 0,
+      .size = size1 + size2,
+  });
+
+  memcpy(mappedData, data1, size1);
+  void* secondDest = static_cast<char*>(mappedData) + size1;
+  memcpy(secondDest, data2, size2);
+
+  vk::BufferCopy2 copyRegion{};
+  copyRegion.sType = vk::StructureType::eBufferCopy2;
+  copyRegion.pNext = nullptr;
+  copyRegion.srcOffset = 0;
+  copyRegion.dstOffset = 0;
+  copyRegion.size = size1 + size2;
+
+  vk::CopyBufferInfo2 copyInfo{};
+  copyInfo.sType = vk::StructureType::eCopyBufferInfo2;
+  copyInfo.pNext = nullptr;
+  copyInfo.srcBuffer = *stagingBuffer;
+  copyInfo.dstBuffer = *dstBuffer;
+  copyInfo.regionCount = 1;
+  copyInfo.pRegions = &copyRegion;
+
+  auto cmd = tim.beginSingleTimeCommands();
+  cmd->copyBuffer2(copyInfo);
+  tim.endSingleTimeCommands(*cmd);
+
+  ctx.device.unmapMemory2({.memory = stagingBufferMemory});
 }
