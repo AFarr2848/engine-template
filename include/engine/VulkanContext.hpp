@@ -1,9 +1,10 @@
 #pragma once
-class fe_Window;
+namespace Fe::Engine {
+class Window;
 
-class fe_VulkanContext {
+class VulkanContext {
  public:
-  fe_VulkanContext(fe_Window& win) : win(win) {}
+  VulkanContext(Window& win) : win(win) {}
 
   void cleanup();
 
@@ -102,7 +103,7 @@ class fe_VulkanContext {
                    uint32_t layerCount);
 
  private:
-  fe_Window& win;
+  Window& win;
 
   vk::raii::Context context;
   vk::raii::DebugUtilsMessengerEXT debugMessenger = nullptr;
@@ -114,3 +115,4 @@ class fe_VulkanContext {
                 const vk::DebugUtilsMessengerCallbackDataEXT* pCallbackData,
                 void*);
 };
+}  // namespace Fe::Engine

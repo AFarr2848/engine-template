@@ -1,31 +1,35 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
+#include <vector>
 #include "engine/Structs.hpp"
 
-class fe_Window;
-class fe_VulkanContext;
-class fe_TimingData;
-class fe_Swapchain;
-class fe_BufferManager;
-class fe_ShaderManager;
-class fe_World;
-class fe_InputHelper;
-class fe_TextureManager;
+namespace Fe::Engine {
 
-class fe_Engine {
+class Window;
+class VulkanContext;
+class TimingData;
+class Swapchain;
+class BufferManager;
+class ShaderManager;
+class World;
+class InputHelper;
+class TextureManager;
+
+class Engine {
  public:
-  fe_Engine();
-  ~fe_Engine();
+  Engine();
+  ~Engine();
 
   // vroom
   void startEngine();
   void run();
 
  private:
-  std::vector<fe_DrawInfo> drawInfos = {};
+  std::vector<DrawInfo> drawInfos = {};
 
-  fe_FrameContext frameContext;
+  FrameContext frameContext;
 
   /**
    * @brief Handles timing, increments frame stuff, inits and submits the
@@ -43,13 +47,14 @@ class fe_Engine {
 
   // TODO: Move me
 
-  std::unique_ptr<fe_Window> win;
-  std::unique_ptr<fe_VulkanContext> ctx;
-  std::unique_ptr<fe_Swapchain> swp;
-  std::unique_ptr<fe_TimingData> tim;
-  std::unique_ptr<fe_ShaderManager> shaderMan;
-  std::unique_ptr<fe_BufferManager> bufferMan;
-  std::unique_ptr<fe_TextureManager> texMan;
-  std::unique_ptr<fe_World> world;
-  std::unique_ptr<fe_InputHelper> inputHelper;
+  std::unique_ptr<Window> win;
+  std::unique_ptr<VulkanContext> ctx;
+  std::unique_ptr<Swapchain> swp;
+  std::unique_ptr<TimingData> tim;
+  std::unique_ptr<ShaderManager> shaderMan;
+  std::unique_ptr<BufferManager> bufferMan;
+  std::unique_ptr<TextureManager> texMan;
+  std::unique_ptr<World> world;
+  std::unique_ptr<InputHelper> inputHelper;
 };
+}  // namespace Fe::Engine

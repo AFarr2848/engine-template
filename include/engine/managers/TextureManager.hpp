@@ -1,14 +1,14 @@
 #pragma once
-
 #include <cstdint>
 #include "engine/Structs.hpp"
-class fe_VulkanContext;
-class fe_TimingData;
+namespace Fe::Engine {
 
-class fe_TextureManager {
+class VulkanContext;
+class TimingData;
+
+class TextureManager {
  public:
-  fe_TextureManager(fe_VulkanContext& ctx, fe_TimingData& tim)
-      : ctx(ctx), tim(tim) {};
+  TextureManager(VulkanContext& ctx, TimingData& tim) : ctx(ctx), tim(tim) {};
 
   void addTextureFromColor(glm::vec3 color, std::string name);
   void loadTextures();
@@ -20,10 +20,10 @@ class fe_TextureManager {
   vk::raii::DescriptorPool texDscPool = nullptr;
 
  private:
-  fe_VulkanContext& ctx;
-  fe_TimingData& tim;
+  VulkanContext& ctx;
+  TimingData& tim;
 
-  std::vector<fe_Texture> textures;
+  std::vector<Texture> textures;
 
   void createTexDscSetLayout();
   void createTexDscPool();
@@ -35,10 +35,10 @@ class fe_TextureManager {
    *
    * @param tex The texture to add
    */
-  void updateTexDscSet(fe_Texture& tex);
-  void createTextureSampler(fe_Texture& tex);
-  void createTextureImageView(fe_Texture& tex);
-  void createTextureImage(fe_Texture& tex,
+  void updateTexDscSet(Texture& tex);
+  void createTextureSampler(Texture& tex);
+  void createTextureImageView(Texture& tex);
+  void createTextureImage(Texture& tex,
                           std::string path,
                           glm::vec3 defaultColor);
 
@@ -48,3 +48,4 @@ class fe_TextureManager {
                          uint32_t width,
                          uint32_t height);
 };
+}  // namespace Fe::Engine

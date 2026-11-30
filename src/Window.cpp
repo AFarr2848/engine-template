@@ -3,8 +3,9 @@
 #include <iostream>
 #include "Config.hpp"
 #include "engine/InputHelper.hpp"
+using namespace Fe::Engine;
 
-void fe_Window::init() {
+void Window::init() {
   glfwInit();
 
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
@@ -21,13 +22,13 @@ void fe_Window::init() {
   }
 }
 
-void fe_Window::GLFWKeyCallback(GLFWwindow* win,
-                                int key,
-                                int scancode,
-                                int action,
-                                int mods) {
-  fe_InputHelper* inputHelper =
-      static_cast<fe_InputHelper*>(glfwGetWindowUserPointer(win));
+void Window::GLFWKeyCallback(GLFWwindow* win,
+                             int key,
+                             int scancode,
+                             int action,
+                             int mods) {
+  InputHelper* inputHelper =
+      static_cast<InputHelper*>(glfwGetWindowUserPointer(win));
 
   if (action == GLFW_PRESS) {
     if (key == GLFW_KEY_ESCAPE) {
@@ -44,16 +45,16 @@ void fe_Window::GLFWKeyCallback(GLFWwindow* win,
     inputHelper->setKeyState(key, false);
 }
 
-void fe_Window::GLFWMouseCallback(GLFWwindow* window,
-                                  double xposIn,
-                                  double yposIn) {
-  fe_InputHelper* inputHelper =
-      static_cast<fe_InputHelper*>(glfwGetWindowUserPointer(window));
+void Window::GLFWMouseCallback(GLFWwindow* window,
+                               double xposIn,
+                               double yposIn) {
+  InputHelper* inputHelper =
+      static_cast<InputHelper*>(glfwGetWindowUserPointer(window));
 
   inputHelper->mouseMoved(window, glm::vec2(xposIn, yposIn));
 }
 
-void fe_Window::toggleFullscreen(GLFWwindow* window) {
+void Window::toggleFullscreen(GLFWwindow* window) {
   static int windowedPosx;
   static int windowedResx;
   static int windowedPosy;

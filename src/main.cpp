@@ -3,9 +3,11 @@
 #include <stdexcept>
 #include "engine/Engine.hpp"
 
+using namespace Fe::Engine;
+
 int main() {
   try {
-    fe_Engine engine{};
+    Engine engine{};
     engine.startEngine();
     engine.run();
   } catch (std::runtime_error e) {

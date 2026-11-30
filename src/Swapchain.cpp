@@ -3,7 +3,8 @@
 #include "engine/VulkanContext.hpp"
 #include "engine/Window.hpp"
 #include "vulkan/vulkan.hpp"
-void fe_Swapchain::createSwapChain() {
+using namespace Fe::Engine;
+void Swapchain::createSwapChain() {
   auto surfaceCapabilities =
       ctx.physicalDevice.getSurfaceCapabilitiesKHR(*ctx.surface);
   swapChainExtent = chooseSwapExtent(surfaceCapabilities);
@@ -29,7 +30,7 @@ void fe_Swapchain::createSwapChain() {
   swapChainImages = swapChain.getImages();
 }
 
-void fe_Swapchain::createImageViews() {
+void Swapchain::createImageViews() {
   assert(swapChainImageViews.empty());
 
   vk::ImageViewCreateInfo imageViewCreateInfo{
@@ -42,7 +43,7 @@ void fe_Swapchain::createImageViews() {
   }
 }
 
-vk::Extent2D fe_Swapchain::chooseSwapExtent(
+vk::Extent2D Swapchain::chooseSwapExtent(
     const vk::SurfaceCapabilitiesKHR& capabilities) {
   if (capabilities.currentExtent.width != 0xFFFFFFFF) {
     return capabilities.currentExtent;
@@ -56,7 +57,7 @@ vk::Extent2D fe_Swapchain::chooseSwapExtent(
                                capabilities.maxImageExtent.height)};
 }
 
-vk::SurfaceFormatKHR fe_Swapchain::chooseSwapSurfaceFormat(
+vk::SurfaceFormatKHR Swapchain::chooseSwapSurfaceFormat(
     const std::vector<vk::SurfaceFormatKHR>& availableFormats) {
   assert(!availableFormats.empty());
   const auto formatIt =
@@ -67,7 +68,7 @@ vk::SurfaceFormatKHR fe_Swapchain::chooseSwapSurfaceFormat(
   return formatIt != availableFormats.end() ? *formatIt : availableFormats[0];
 }
 
-uint32_t fe_Swapchain::chooseSwapMinImageCount(
+uint32_t Swapchain::chooseSwapMinImageCount(
     vk::SurfaceCapabilitiesKHR const& surfaceCapabilities) {
   auto minImageCount = std::max(3u, surfaceCapabilities.minImageCount);
   if ((0 < surfaceCapabilities.maxImageCount) &&
@@ -77,7 +78,7 @@ uint32_t fe_Swapchain::chooseSwapMinImageCount(
   return minImageCount;
 }
 
-vk::PresentModeKHR fe_Swapchain::chooseSwapPresentMode(
+vk::PresentModeKHR Swapchain::chooseSwapPresentMode(
     const std::vector<vk::PresentModeKHR>& availablePresentModes) {
   // TODO: Remove this lol
   return vk::PresentModeKHR::eImmediate;
@@ -92,7 +93,7 @@ vk::PresentModeKHR fe_Swapchain::chooseSwapPresentMode(
              : vk::PresentModeKHR::eFifo;
 }
 
-void fe_Swapchain::createDepthImage() {
+void Swapchain::createDepthImage() {
   vk::Format depthFormat = vk::Format::eD32Sfloat;
 
   vk::ImageCreateInfo imageInfo{
@@ -134,7 +135,7 @@ void fe_Swapchain::createDepthImage() {
   depthImageView = ctx.device.createImageView(viewInfo);
 }
 
-void fe_Swapchain::recreateSwapChain() {
+void Swapchain::recreateSwapChain() {
   int width = 0, height = 0;
   glfwGetFramebufferSize(win.window, &width, &height);
   while (width == 0 || height == 0) {
@@ -149,7 +150,7 @@ void fe_Swapchain::recreateSwapChain() {
   createDepthImage();
 }
 
-void fe_Swapchain::cleanupSwapChain() {
+void Swapchain::cleanupSwapChain() {
   swapChainImageViews.clear();
   swapChain = nullptr;
   depthImage = nullptr;

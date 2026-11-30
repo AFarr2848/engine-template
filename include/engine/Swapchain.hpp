@@ -1,11 +1,12 @@
 #pragma once
-class fe_VulkanContext;
-class fe_Window;
-class fe_Images;
+namespace Fe::Engine {
+class VulkanContext;
+class Window;
+class Images;
 
-class fe_Swapchain {
+class Swapchain {
  public:
-  fe_Swapchain(fe_Window& win, fe_VulkanContext& ctx)
+  Swapchain(Window& win, VulkanContext& ctx)
       : win(win),
         ctx(ctx)
 
@@ -53,11 +54,12 @@ class fe_Swapchain {
   vk::Extent2D chooseSwapExtent(const vk::SurfaceCapabilitiesKHR& capabilities);
 
  private:
-  fe_VulkanContext& ctx;
-  fe_Window& win;
+  VulkanContext& ctx;
+  Window& win;
 
   void createSwapChain();
   void createImageViews();
 
   void createDepthImage();
 };
+}  // namespace Fe::Engine

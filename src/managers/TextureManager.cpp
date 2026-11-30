@@ -13,11 +13,12 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
+using namespace Fe::Engine;
 
-void fe_TextureManager::loadTextures() {
+void TextureManager::loadTextures() {
   for (const auto& entry :
        std::filesystem::directory_iterator("./assets/textures")) {
-    fe_Texture tex = {.name = entry.path().filename().string()};
+    Texture tex = {.name = entry.path().filename().string()};
     createTextureSampler(tex);
     createTextureImage(tex, entry.path(), glm::vec3(1.0f, 0, 1.0f));
     createTextureImageView(tex);
@@ -28,7 +29,7 @@ void fe_TextureManager::loadTextures() {
   createTexDscSet();
 }
 
-void fe_TextureManager::createTextureSampler(fe_Texture& tex) {
+void TextureManager::createTextureSampler(Texture& tex) {
   vk::PhysicalDeviceProperties properties = ctx.physicalDevice.getProperties();
   vk::SamplerCreateInfo samplerInfo{
       .magFilter = vk::Filter::eLinear,
@@ -44,7 +45,7 @@ void fe_TextureManager::createTextureSampler(fe_Texture& tex) {
   tex.sampler = vk::raii::Sampler(ctx.device, samplerInfo);
 }
 
-void fe_TextureManager::createTextureImageView(fe_Texture& tex) {
+void TextureManager::createTextureImageView(Texture& tex) {
   vk::ImageViewCreateInfo createInfo = {
       .image = tex.image,
       .viewType = vk::ImageViewType::e2D,
@@ -60,9 +61,9 @@ void fe_TextureManager::createTextureImageView(fe_Texture& tex) {
   tex.view = ctx.device.createImageView(createInfo);
 }
 
-void fe_TextureManager::createTextureImage(fe_Texture& tex,
-                                           std::string path,
-                                           glm::vec3 defaultColor) {
+void TextureManager::createTextureImage(Texture& tex,
+                                        std::string path,
+                                        glm::vec3 defaultColor) {
   int texWidth, texHeight, texChannels;
   stbi_uc* pixels;
   stbi_uc fallbackPixels[4] = {static_cast<stbi_uc>(defaultColor.r * 255),
@@ -125,7 +126,7 @@ void fe_TextureManager::createTextureImage(fe_Texture& tex,
   ctx.device.waitIdle();
 }
 
-void fe_TextureManager::createTexDscSetLayout() {
+void TextureManager::createTexDscSetLayout() {
   vk::DescriptorSetLayoutBinding binding{
       .binding = 0,
       .descriptorType = vk::DescriptorType::eCombinedImageSampler,
@@ -151,7 +152,7 @@ void fe_TextureManager::createTexDscSetLayout() {
   texSetLayout = vk::raii::DescriptorSetLayout(ctx.device, layoutInfo);
 }
 
-void fe_TextureManager::createTexDscPool() {
+void TextureManager::createTexDscPool() {
   vk::DescriptorPoolSize poolSize{
 
       .type = vk::DescriptorType::eCombinedImageSampler,
@@ -171,8 +172,8 @@ void fe_TextureManager::createTexDscPool() {
   texDscPool = vk::raii::DescriptorPool(ctx.device, poolInfo);
 }
 
-void fe_TextureManager::addTextureFromColor(glm::vec3 color, std::string name) {
-  fe_Texture tex = {.name = name};
+void TextureManager::addTextureFromColor(glm::vec3 color, std::string name) {
+  Texture tex = {.name = name};
   createTextureSampler(tex);
   createTextureImage(tex, "", color);
   createTextureImageView(tex);
@@ -180,7 +181,7 @@ void fe_TextureManager::addTextureFromColor(glm::vec3 color, std::string name) {
   textures.push_back(std::move(tex));
 }
 
-void fe_TextureManager::updateTexDscSet(fe_Texture& tex) {
+void TextureManager::updateTexDscSet(Texture& tex) {
   vk::DescriptorImageInfo imageInfo = {
       .sampler = tex.sampler,
       .imageView = tex.view,
@@ -197,7 +198,7 @@ void fe_TextureManager::updateTexDscSet(fe_Texture& tex) {
   ctx.device.updateDescriptorSets(write, nullptr);
 }
 
-uint32_t fe_TextureManager::getTextureIndex(std::string str) {
+uint32_t TextureManager::getTextureIndex(std::string str) {
   for (int i = 0; i < textures.size(); i++) {
     if (textures[i].name == str)
       return i;
@@ -206,7 +207,7 @@ uint32_t fe_TextureManager::getTextureIndex(std::string str) {
                            "\" not found!");
 }
 
-void fe_TextureManager::createTexDscSet() {
+void TextureManager::createTexDscSet() {
   uint32_t count = MAX_TEXTURES;
   vk::DescriptorSetVariableDescriptorCountAllocateInfo variableCount{
       .descriptorSetCount = 1, .pDescriptorCounts = &count};
@@ -241,11 +242,11 @@ void fe_TextureManager::createTexDscSet() {
   ctx.device.updateDescriptorSets(writes, nullptr);
 }
 
-void fe_TextureManager::copyBufferToImage(vk::raii::CommandBuffer& cmd,
-                                          const vk::raii::Buffer& buffer,
-                                          vk::raii::Image& image,
-                                          uint32_t width,
-                                          uint32_t height) {
+void TextureManager::copyBufferToImage(vk::raii::CommandBuffer& cmd,
+                                       const vk::raii::Buffer& buffer,
+                                       vk::raii::Image& image,
+                                       uint32_t width,
+                                       uint32_t height) {
   vk::BufferImageCopy region{
       .bufferOffset = 0,
       .bufferRowLength = 0,

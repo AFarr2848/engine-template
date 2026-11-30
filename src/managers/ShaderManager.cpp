@@ -5,8 +5,9 @@
 #include "engine/Timing.hpp"
 #include "engine/VulkanContext.hpp"
 #include "vulkan/vulkan.hpp"
+using namespace Fe::Engine;
 
-void fe_ShaderManager::loadShaderModule(
+void ShaderManager::loadShaderModule(
     const std::string& name,
     const std::string& filePath,
     vk::ShaderStageFlagBits stage,
@@ -27,7 +28,7 @@ void fe_ShaderManager::loadShaderModule(
       .stageFlags =
           vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment,
       .offset = 0,
-      .size = sizeof(fe_PushConstants)
+      .size = sizeof(PushConstants)
 
   };
 
@@ -51,6 +52,6 @@ void fe_ShaderManager::loadShaderModule(
                  .pPushConstantRanges = &pcRange}));
 }
 
-vk::ShaderEXT fe_ShaderManager::getShader(const std::string& name) {
+vk::ShaderEXT ShaderManager::getShader(const std::string& name) {
   return shaderRegistry.at(name);
 }

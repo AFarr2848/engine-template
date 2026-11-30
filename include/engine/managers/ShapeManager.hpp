@@ -1,13 +1,15 @@
 #pragma once
-
 #include "engine/Shapes.hpp"
-class fe_ShapeManager {
- public:
-  fe_ShapeManager() {};
 
-  uint32_t addShape(fe_Shape shape);
-  fe_Shape& getShape(uint32_t index);
+namespace Fe::Engine {
+class ShapeManager {
+ public:
+  ShapeManager() {};
+
+  uint32_t addShape(Shape shape);
+  Shape& getShape(uint32_t index);
 
  private:
-  std::vector<fe_Shape> shapes;
+  std::vector<Shape> shapes;
 };
+}  // namespace Fe::Engine

@@ -1,12 +1,13 @@
+#pragma once
 #include <cstdint>
-class fe_VulkanContext;
-class fe_Swapchain;
-class fe_VulkanEngine;
+namespace Fe::Engine {
+class VulkanContext;
+class Swapchain;
+class VulkanEngine;
 
-class fe_TimingData {
+class TimingData {
  public:
-  fe_TimingData(fe_VulkanContext& ctx, fe_Swapchain& swp)
-      : ctx(ctx), swp(swp) {};
+  TimingData(VulkanContext& ctx, Swapchain& swp) : ctx(ctx), swp(swp) {};
 
   /**
    * @brief Init
@@ -48,8 +49,8 @@ class fe_TimingData {
   void endSingleTimeCommands(vk::raii::CommandBuffer& commandBuffer);
 
  private:
-  fe_VulkanContext& ctx;
-  fe_Swapchain& swp;
+  VulkanContext& ctx;
+  Swapchain& swp;
 
   std::vector<vk::raii::CommandBuffer> commandBuffers;
   std::vector<vk::raii::Semaphore> presentCompleteSemaphore;
@@ -59,3 +60,4 @@ class fe_TimingData {
   void createCommandBuffers();
   void createSyncObjects();
 };
+}  // namespace Fe::Engine

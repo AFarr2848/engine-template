@@ -1,14 +1,16 @@
 #pragma once
 #include <cstdint>
 #include <glm/glm.hpp>
+#include <string>
+namespace Fe::Engine {
 
-struct fe_Vertex {
+struct Vertex {
   alignas(16) glm::vec3 pos;
   alignas(16) glm::vec3 normal;
   alignas(16) glm::vec2 uv;
 };
 
-struct fe_PushConstants {
+struct PushConstants {
   uint64_t vertBufAddress;
   uint64_t transformBufAddress;
   uint64_t worldBufAddress;
@@ -17,20 +19,20 @@ struct fe_PushConstants {
   uint32_t imageIndex;
 };
 
-struct fe_Material {
+struct Material {
   std::string shader;
   std::string texture;
 };
 
-struct fe_DrawInfo {
+struct DrawInfo {
   uint32_t indexCount;
   uint32_t indexOffset;
   uint32_t vertexOffset;
   uint32_t transformIndex;
-  fe_Material material;
+  Material material;
 };
 
-struct fe_Texture {
+struct Texture {
   std::string name;
   vk::raii::Image image = nullptr;
   vk::raii::DeviceMemory memory = nullptr;
@@ -38,17 +40,18 @@ struct fe_Texture {
   vk::raii::Sampler sampler = nullptr;
 };
 
-struct fe_WorldData {
+struct WorldData {
   glm::mat4 view;
   glm::mat4 model;
   glm::mat4 proj;
   glm::vec3 cameraPos;
 };
 
-struct fe_FrameContext {
+struct FrameContext {
   float deltaTime;
   float totalTime;
   uint64_t frameIndex;
   uint64_t screenWidth;
   uint64_t screenHeight;
 };
+}  // namespace Fe::Engine

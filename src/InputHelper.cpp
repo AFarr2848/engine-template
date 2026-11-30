@@ -1,8 +1,9 @@
 
 #include "engine/InputHelper.hpp"
 #include <GLFW/glfw3.h>
+using namespace Fe::Engine;
 
-bool fe_InputHelper::isKeyDown(int key) const {
+bool InputHelper::isKeyDown(int key) const {
   if (key >= 0 && key < 512) {
     return keyStates[key];
   }
@@ -10,11 +11,11 @@ bool fe_InputHelper::isKeyDown(int key) const {
 }
 
 // TODO: write me
-bool fe_InputHelper::isMouseButtonDown(int button) const {
+bool InputHelper::isMouseButtonDown(int button) const {
   return false;
 };
 
-void fe_InputHelper::mouseMoved(GLFWwindow* window, glm::vec2 mousePos) {
+void InputHelper::mouseMoved(GLFWwindow* window, glm::vec2 mousePos) {
   if (glfwGetInputMode(window, GLFW_CURSOR) != GLFW_CURSOR_DISABLED) {
     firstMouse = true;
     return;
@@ -30,16 +31,16 @@ void fe_InputHelper::mouseMoved(GLFWwindow* window, glm::vec2 mousePos) {
   currentMousePos = mousePos;
 };
 
-void fe_InputHelper::updateInputs() {
+void InputHelper::updateInputs() {
   mouseOffset = currentMousePos - lastMousePos;
   lastMousePos = currentMousePos;
 }
 
-glm::vec2 fe_InputHelper::getMouseOffsets() const {
+glm::vec2 InputHelper::getMouseOffsets() const {
   return mouseOffset;
 }
 
-void fe_InputHelper::setKeyState(int key, bool isDown) {
+void InputHelper::setKeyState(int key, bool isDown) {
   if (key >= 0 && key < 512) {
     keyStates[key] = isDown;
   }

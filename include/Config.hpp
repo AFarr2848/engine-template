@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+namespace Fe::Engine {
 
 constexpr uint32_t WIDTH = 800;
 constexpr uint32_t HEIGHT = 600;
@@ -26,3 +27,4 @@ const std::vector<const char*> requiredDeviceExtension = {
     vk::KHRCreateRenderpass2ExtensionName
 
 };
+}  // namespace Fe::Engine

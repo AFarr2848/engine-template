@@ -8,15 +8,16 @@
 #include "engine/Swapchain.hpp"
 #include "engine/VulkanContext.hpp"
 #include "vulkan/vulkan.hpp"
+using namespace Fe::Engine;
 
-void fe_TimingData::createCommandPool() {
+void TimingData::createCommandPool() {
   vk::CommandPoolCreateInfo poolInfo{
       .flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer,
       .queueFamilyIndex = ctx.queueIndex};
   commandPool = vk::raii::CommandPool(ctx.device, poolInfo);
 }
 
-void fe_TimingData::createCommandBuffers() {
+void TimingData::createCommandBuffers() {
   commandBuffers.clear();
   vk::CommandBufferAllocateInfo allocInfo{
       .commandPool = commandPool,
@@ -25,7 +26,7 @@ void fe_TimingData::createCommandBuffers() {
   commandBuffers = vk::raii::CommandBuffers(ctx.device, allocInfo);
 }
 
-void fe_TimingData::createSyncObjects() {
+void TimingData::createSyncObjects() {
   presentCompleteSemaphore.clear();
   renderFinishedSemaphore.clear();
 
@@ -49,8 +50,7 @@ void fe_TimingData::createSyncObjects() {
   }
 }
 
-std::unique_ptr<vk::raii::CommandBuffer>
-fe_TimingData::beginSingleTimeCommands() {
+std::unique_ptr<vk::raii::CommandBuffer> TimingData::beginSingleTimeCommands() {
   vk::CommandBufferAllocateInfo allocInfo{
       .commandPool = commandPool,
       .level = vk::CommandBufferLevel::ePrimary,
@@ -66,8 +66,7 @@ fe_TimingData::beginSingleTimeCommands() {
   return commandBuffer;
 }
 
-void fe_TimingData::endSingleTimeCommands(
-    vk::raii::CommandBuffer& commandBuffer) {
+void TimingData::endSingleTimeCommands(vk::raii::CommandBuffer& commandBuffer) {
   commandBuffer.end();
 
   vk::SubmitInfo submitInfo{.commandBufferCount = 1,
@@ -76,19 +75,19 @@ void fe_TimingData::endSingleTimeCommands(
   ctx.graphicsQueue.waitIdle();
 }
 
-vk::raii::CommandBuffer& fe_TimingData::getCurrentCmdBuffer() {
+vk::raii::CommandBuffer& TimingData::getCurrentCmdBuffer() {
   return commandBuffers.at(currentFrameInFlight);
 }
 
-vk::raii::Semaphore& fe_TimingData::getCurrentPresentCompleteSemaphore() {
+vk::raii::Semaphore& TimingData::getCurrentPresentCompleteSemaphore() {
   return presentCompleteSemaphore.at(semaphoreIndex);
 }
-vk::raii::Semaphore& fe_TimingData::getCurrentRenderFinishedSemaphore(
+vk::raii::Semaphore& TimingData::getCurrentRenderFinishedSemaphore(
     uint32_t imageIndex) {
   return renderFinishedSemaphore.at(imageIndex);
 }
 
-void fe_TimingData::incrementTiming() {
+void TimingData::incrementTiming() {
   semaphoreIndex = (semaphoreIndex + 1) % presentCompleteSemaphore.size();
   currentFrame += 1;
   currentFrameInFlight = (currentFrame) % MAX_FRAMES_IN_FLIGHT;

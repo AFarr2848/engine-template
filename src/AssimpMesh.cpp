@@ -5,8 +5,9 @@
 #include <glm/fwd.hpp>
 #include <iostream>
 #include "engine/Shapes.hpp"
+using namespace Fe::Engine;
 
-void fe_Mesh::loadModel() {
+void Mesh::loadModel() {
   Assimp::Importer import;
   const aiScene* scene =
       import.ReadFile(modelPath, aiProcess_Triangulate | aiProcess_FlipUVs);
@@ -19,9 +20,9 @@ void fe_Mesh::loadModel() {
   processNode(scene->mRootNode, scene, glm::mat4(1.0f));
 }
 
-void fe_Mesh::processNode(aiNode* node,
-                          const aiScene* scene,
-                          glm::mat4 parentTransform) {
+void Mesh::processNode(aiNode* node,
+                       const aiScene* scene,
+                       glm::mat4 parentTransform) {
   glm::mat4 nodeTransform =
       parentTransform * assimpToGlm(node->mTransformation);
 
@@ -35,9 +36,9 @@ void fe_Mesh::processNode(aiNode* node,
   }
 }
 
-void fe_Mesh::processMesh(aiMesh* mesh,
-                          const aiScene* scene,
-                          const glm::mat4 transform) {
+void Mesh::processMesh(aiMesh* mesh,
+                       const aiScene* scene,
+                       const glm::mat4 transform) {
   uint32_t vertexOffset = static_cast<uint32_t>(vertices.size());
 
   for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
@@ -115,7 +116,7 @@ void fe_Mesh::processMesh(aiMesh* mesh,
   */
 }
 
-glm::mat4 fe_Mesh::assimpToGlm(aiMatrix4x4 a) {
+glm::mat4 Mesh::assimpToGlm(aiMatrix4x4 a) {
   glm::mat4 glm = glm::mat4(
       glm::vec4(a.a1, a.b1, a.c1, a.d1), glm::vec4(a.a2, a.b2, a.c2, a.d2),
       glm::vec4(a.a3, a.b3, a.c3, a.d3), glm::vec4(a.a4, a.b4, a.c4, a.d4));

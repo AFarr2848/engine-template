@@ -1,11 +1,12 @@
 #pragma once
 #include <unordered_map>
-class fe_VulkanContext;
-class fe_TimingData;
+namespace Fe::Engine {
+class VulkanContext;
+class TimingData;
 
-class fe_ShaderManager {
+class ShaderManager {
  public:
-  fe_ShaderManager(fe_VulkanContext& ctx) : ctx(ctx) {}
+  ShaderManager(VulkanContext& ctx) : ctx(ctx) {}
 
   /**
    * @brief Loads a compiled shader and puts it in the shader registry
@@ -23,6 +24,7 @@ class fe_ShaderManager {
   vk::ShaderEXT getShader(const std::string& name);
 
  private:
-  fe_VulkanContext& ctx;
+  VulkanContext& ctx;
   std::unordered_map<std::string, vk::raii::ShaderEXT> shaderRegistry;
 };
+}  // namespace Fe::Engine

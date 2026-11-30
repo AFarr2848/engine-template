@@ -3,34 +3,36 @@
 #include "engine/InputHelper.hpp"
 #include "engine/Shapes.hpp"
 #include "engine/Structs.hpp"
+namespace Fe::Engine {
 
-class fe_Camera;
-class fe_FrameContext;
+class Camera;
+class FrameContext;
 
-class fe_World {
+class World {
  public:
-  fe_World(fe_InputHelper& inputHelper) : inputHelper(inputHelper) {}
+  World(InputHelper& inputHelper) : inputHelper(inputHelper) {}
 
   std::vector<glm::mat4> transforms;
 
   void init() { createShapes(); }
 
-  uint32_t addShape(fe_Shape shape, glm::mat4 transform, fe_Material material);
+  uint32_t addShape(Shape shape, glm::mat4 transform, Material material);
 
   void transformShapes();
 
-  void prepareDraw(std::vector<fe_Vertex>& vertices,
+  void prepareDraw(std::vector<Vertex>& vertices,
                    std::vector<uint32_t>& indices,
-                   std::vector<fe_DrawInfo>& drawInfos);
+                   std::vector<DrawInfo>& drawInfos);
 
-  fe_WorldData getWorldData(fe_FrameContext frameContext);
+  WorldData getWorldData(FrameContext frameContext);
 
-  void processInput(fe_FrameContext frameContext);
+  void processInput(FrameContext frameContext);
 
  private:
-  std::vector<std::pair<fe_Shape, fe_Material>> shapes;
-  fe_Camera camera;
-  fe_InputHelper& inputHelper;
+  std::vector<std::pair<Shape, Material>> shapes;
+  Camera camera;
+  InputHelper& inputHelper;
 
   void createShapes();
 };
+}  // namespace Fe::Engine

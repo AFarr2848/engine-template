@@ -7,16 +7,17 @@
 #include "engine/Window.hpp"
 #include "vulkan/vulkan.hpp"
 
+using namespace Fe::Engine;
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
 
-void fe_VulkanContext::createPipelineLayout(
+void VulkanContext::createPipelineLayout(
     vk::raii::DescriptorSetLayout& texLayout) {
   vk::PushConstantRange pcRange = {
 
       .stageFlags =
           vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment,
       .offset = 0,
-      .size = sizeof(fe_PushConstants)
+      .size = sizeof(PushConstants)
 
   };
 
@@ -33,7 +34,7 @@ void fe_VulkanContext::createPipelineLayout(
   pipelineLayout = device.createPipelineLayout(layoutInfo);
 }
 
-void fe_VulkanContext::createInstance() {
+void VulkanContext::createInstance() {
   // Stuff for extension function loading
   vk::detail::DynamicLoader dl;
   PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr =
@@ -94,7 +95,7 @@ void fe_VulkanContext::createInstance() {
   VULKAN_HPP_DEFAULT_DISPATCHER.init(*instance);
 }
 
-std::vector<const char*> fe_VulkanContext::getRequiredExtensions() {
+std::vector<const char*> VulkanContext::getRequiredExtensions() {
   uint32_t glfwExtensionCount = 0;
   auto glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
 
@@ -106,7 +107,7 @@ std::vector<const char*> fe_VulkanContext::getRequiredExtensions() {
   return extensions;
 }
 
-void fe_VulkanContext::setupDebugMessenger() {
+void VulkanContext::setupDebugMessenger() {
   if (!enableValidationLayers)
     return;
 
@@ -129,7 +130,7 @@ void fe_VulkanContext::setupDebugMessenger() {
       instance.createDebugUtilsMessengerEXT(debugUtilsMessengerCreateInfoEXT);
 }
 
-void fe_VulkanContext::createLogicalDevice() {
+void VulkanContext::createLogicalDevice() {
   const auto queueFamilies = physicalDevice.getQueueFamilyProperties();
   std::optional<uint32_t> unifiedQueueIndex;
 
@@ -205,7 +206,7 @@ void fe_VulkanContext::createLogicalDevice() {
   graphicsQueue = device.getQueue(queueIndex, 0);
 }
 
-void fe_VulkanContext::pickPhysicalDevice() {
+void VulkanContext::pickPhysicalDevice() {
   std::vector<vk::raii::PhysicalDevice> devices =
       instance.enumeratePhysicalDevices();
   const auto devIter = std::ranges::find_if(devices, [&](auto const& device) {
@@ -261,7 +262,7 @@ void fe_VulkanContext::pickPhysicalDevice() {
   }
 }
 
-VKAPI_ATTR vk::Bool32 VKAPI_CALL fe_VulkanContext::debugCallback(
+VKAPI_ATTR vk::Bool32 VKAPI_CALL VulkanContext::debugCallback(
     vk::DebugUtilsMessageSeverityFlagBitsEXT severity,
     vk::DebugUtilsMessageTypeFlagsEXT type,
     const vk::DebugUtilsMessengerCallbackDataEXT* pCallbackData,
@@ -275,7 +276,7 @@ VKAPI_ATTR vk::Bool32 VKAPI_CALL fe_VulkanContext::debugCallback(
   return vk::False;
 }
 
-void fe_VulkanContext::createSurface() {
+void VulkanContext::createSurface() {
   VkSurfaceKHR _surface;
   if (glfwCreateWindowSurface(*instance, win.window, nullptr, &_surface) != 0) {
     throw std::runtime_error("failed to create window surface!");
@@ -283,8 +284,8 @@ void fe_VulkanContext::createSurface() {
   surface = vk::raii::SurfaceKHR(instance, _surface);
 }
 
-uint32_t fe_VulkanContext::findMemoryType(uint32_t typeFilter,
-                                          vk::MemoryPropertyFlags properties) {
+uint32_t VulkanContext::findMemoryType(uint32_t typeFilter,
+                                       vk::MemoryPropertyFlags properties) {
   vk::PhysicalDeviceMemoryProperties memProperties =
       physicalDevice.getMemoryProperties();
   for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
@@ -297,7 +298,7 @@ uint32_t fe_VulkanContext::findMemoryType(uint32_t typeFilter,
   throw std::runtime_error("failed to find suitable memory type!");
 }
 
-vk::Format fe_VulkanContext::findSupportedFormat(
+vk::Format VulkanContext::findSupportedFormat(
     const std::vector<vk::Format>& candidates,
     vk::ImageTiling tiling,
     vk::FormatFeatureFlags features) {
@@ -315,7 +316,7 @@ vk::Format fe_VulkanContext::findSupportedFormat(
   throw std::runtime_error("failed to find supported format");
 }
 
-void fe_VulkanContext::transitionImageLayout(
+void VulkanContext::transitionImageLayout(
     vk::raii::CommandBuffer& cmd,
     vk::Image image,
     vk::ImageLayout old_layout,
@@ -346,12 +347,12 @@ void fe_VulkanContext::transitionImageLayout(
   cmd.pipelineBarrier2(dependency_info);
 }
 
-void fe_VulkanContext::createBuffer(vk::DeviceSize size,
-                                    vk::BufferUsageFlags usage,
-                                    vk::MemoryPropertyFlags properties,
-                                    vk::MemoryAllocateFlagsInfo allocFlagsInfo,
-                                    vk::raii::Buffer& buffer,
-                                    vk::raii::DeviceMemory& bufferMemory) {
+void VulkanContext::createBuffer(vk::DeviceSize size,
+                                 vk::BufferUsageFlags usage,
+                                 vk::MemoryPropertyFlags properties,
+                                 vk::MemoryAllocateFlagsInfo allocFlagsInfo,
+                                 vk::raii::Buffer& buffer,
+                                 vk::raii::DeviceMemory& bufferMemory) {
   vk::BufferCreateInfo bufferInfo{
       .size = size, .usage = usage, .sharingMode = vk::SharingMode::eExclusive};
 
@@ -368,15 +369,15 @@ void fe_VulkanContext::createBuffer(vk::DeviceSize size,
   buffer.bindMemory(*bufferMemory, 0);
 }
 
-void fe_VulkanContext::createImage(uint32_t width,
-                                   uint32_t height,
-                                   vk::Format format,
-                                   vk::ImageTiling tiling,
-                                   vk::ImageUsageFlags usage,
-                                   vk::MemoryPropertyFlags properties,
-                                   vk::raii::Image& image,
-                                   vk::raii::DeviceMemory& imageMemory,
-                                   uint32_t layerCount) {
+void VulkanContext::createImage(uint32_t width,
+                                uint32_t height,
+                                vk::Format format,
+                                vk::ImageTiling tiling,
+                                vk::ImageUsageFlags usage,
+                                vk::MemoryPropertyFlags properties,
+                                vk::raii::Image& image,
+                                vk::raii::DeviceMemory& imageMemory,
+                                uint32_t layerCount) {
   vk::ImageCreateInfo imageInfo{.imageType = vk::ImageType::e2D,
                                 .format = format,
                                 .extent = {width, height, 1},

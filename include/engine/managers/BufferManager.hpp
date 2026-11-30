@@ -2,23 +2,24 @@
 
 #include <cstdint>
 #include <glm/ext/matrix_float4x4.hpp>
-class fe_TimingData;
-class fe_VulkanContext;
-class fe_Vertex;
-class fe_WorldData;
+namespace Fe::Engine {
+class TimingData;
+class VulkanContext;
+class Vertex;
+class WorldData;
 
-class fe_BufferManager {
+class BufferManager {
  public:
-  fe_BufferManager(fe_VulkanContext& ctx) : ctx(ctx) {}
+  BufferManager(VulkanContext& ctx) : ctx(ctx) {}
 
-  void createMeshBuffer(std::vector<fe_Vertex> vertices,
+  void createMeshBuffer(std::vector<Vertex> vertices,
                         std::vector<uint32_t> indices);
 
   void createTransformBuffer(size_t size);
   void updateTransformBuffer(std::vector<glm::mat4>& transforms);
 
   void createWorldBuffer();
-  void updateWorldBuffer(fe_WorldData data);
+  void updateWorldBuffer(WorldData data);
 
   // Contains vertices and indices
   uint64_t meshBufferAddress;
@@ -36,10 +37,11 @@ class fe_BufferManager {
   vk::DeviceSize indicesSize;
 
  private:
-  fe_VulkanContext& ctx;
+  VulkanContext& ctx;
 
   vk::raii::DeviceMemory meshBufferMemory = nullptr;
   vk::raii::DeviceMemory transformBufferMemory = nullptr;
   vk::raii::DeviceMemory worldBufferMemory = nullptr;
   size_t transformSize;
 };
+}  // namespace Fe::Engine

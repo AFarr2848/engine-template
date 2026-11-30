@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/ext/vector_float2.hpp>
 class GLFWwindow;
+namespace Fe::Engine {
 
 enum Key {
   KEY_LEFT_SHIFT = 340,
@@ -9,7 +10,7 @@ enum Key {
   KEY_ESCAPE = 256
 };
 
-class fe_InputHelper {
+class InputHelper {
  public:
   bool isKeyDown(int key) const;
   bool isMouseButtonDown(int button) const;
@@ -32,3 +33,4 @@ class fe_InputHelper {
   glm::vec2 mouseOffset = glm::vec2(0);
   bool firstMouse = false;
 };
+}  // namespace Fe::Engine

@@ -15,20 +15,21 @@
 #include "engine/managers/ShaderManager.hpp"
 #include "engine/managers/TextureManager.hpp"
 #include "vulkan/vulkan.hpp"
+using namespace Fe::Engine;
 
-fe_Engine::~fe_Engine() = default;
-fe_Engine::fe_Engine() = default;
+Engine::~Engine() = default;
+Engine::Engine() = default;
 
-void fe_Engine::startEngine() {
-  inputHelper = std::make_unique<fe_InputHelper>();
-  win = std::make_unique<fe_Window>(*inputHelper);
-  ctx = std::make_unique<fe_VulkanContext>(*win);
-  swp = std::make_unique<fe_Swapchain>(*win, *ctx);
-  tim = std::make_unique<fe_TimingData>(*ctx, *swp);
-  shaderMan = std::make_unique<fe_ShaderManager>(*ctx);
-  bufferMan = std::make_unique<fe_BufferManager>(*ctx);
-  texMan = std::make_unique<fe_TextureManager>(*ctx, *tim);
-  world = std::make_unique<fe_World>(*inputHelper);
+void Engine::startEngine() {
+  inputHelper = std::make_unique<InputHelper>();
+  win = std::make_unique<Window>(*inputHelper);
+  ctx = std::make_unique<VulkanContext>(*win);
+  swp = std::make_unique<Swapchain>(*win, *ctx);
+  tim = std::make_unique<TimingData>(*ctx, *swp);
+  shaderMan = std::make_unique<ShaderManager>(*ctx);
+  bufferMan = std::make_unique<BufferManager>(*ctx);
+  texMan = std::make_unique<TextureManager>(*ctx, *tim);
+  world = std::make_unique<World>(*inputHelper);
 
   win->init();
   ctx->init();
@@ -54,7 +55,7 @@ void fe_Engine::startEngine() {
                               vk::ShaderStageFlagBits::eFragment,
                               texMan->texSetLayout);
 
-  std::vector<fe_Vertex> vertices = {};
+  std::vector<Vertex> vertices = {};
   std::vector<uint32_t> indices = {};
 
   std::cout << "Loading meshes..." << std::endl;
@@ -70,7 +71,7 @@ void fe_Engine::startEngine() {
   ctx->createPipelineLayout(texMan->texSetLayout);
 }
 
-void fe_Engine::run() {
+void Engine::run() {
   while (!glfwWindowShouldClose(win->window)) {
     glfwPollEvents();
     frameContext = {
@@ -86,7 +87,7 @@ void fe_Engine::run() {
     inputHelper->updateInputs();
     world->processInput(frameContext);
     world->transformShapes();
-    fe_WorldData worldData = world->getWorldData(frameContext);
+    WorldData worldData = world->getWorldData(frameContext);
 
     bufferMan->updateTransformBuffer(world->transforms);
     bufferMan->updateWorldBuffer(worldData);
@@ -95,7 +96,7 @@ void fe_Engine::run() {
   ctx->device.waitIdle();
 }
 
-void fe_Engine::recordCommandBuffer(uint32_t imageIndex) {
+void Engine::recordCommandBuffer(uint32_t imageIndex) {
   vk::CommandBuffer cmd = tim->getCurrentCmdBuffer();
   vk::CommandBufferBeginInfo beginInfo = {};
   cmd.begin(beginInfo);
@@ -172,7 +173,7 @@ void fe_Engine::recordCommandBuffer(uint32_t imageIndex) {
     configCommandBuffer();
 
     // push constants
-    fe_PushConstants pcData = {
+    PushConstants pcData = {
         .vertBufAddress = bufferMan->meshBufferAddress,
         .transformBufAddress = bufferMan->transformBufferAddress,
         .worldBufAddress = bufferMan->worldBufferAddress,
@@ -184,7 +185,7 @@ void fe_Engine::recordCommandBuffer(uint32_t imageIndex) {
     cmd.pushConstants(
         ctx->pipelineLayout,
         vk::ShaderStageFlagBits::eVertex | vk::ShaderStageFlagBits::eFragment,
-        0, sizeof(fe_PushConstants), &pcData);
+        0, sizeof(PushConstants), &pcData);
 
     cmd.bindIndexBuffer(bufferMan->meshBuffer, bufferMan->verticesSize,
                         vk::IndexType::eUint32);
@@ -207,7 +208,7 @@ void fe_Engine::recordCommandBuffer(uint32_t imageIndex) {
   tim->getCurrentCmdBuffer().end();
 }
 
-void fe_Engine::drawFrame() {
+void Engine::drawFrame() {
   // Wait for previous frame to finish
   if (tim->currentFrame != 0) {
     uint64_t waitValue = tim->currentFrame - 1;
@@ -314,7 +315,7 @@ void fe_Engine::drawFrame() {
   tim->incrementTiming();
 }
 
-void fe_Engine::configCommandBuffer() {
+void Engine::configCommandBuffer() {
   vk::CommandBuffer cmd = tim->getCurrentCmdBuffer();
   // 1. Viewport & Scissor
   vk::Viewport viewport{0.0f,

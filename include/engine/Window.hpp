@@ -1,12 +1,13 @@
 #pragma once
 #include <GLFW/glfw3.h>
 #include "engine/Engine.hpp"
+namespace Fe::Engine {
 
-class fe_Engine;
+class Engine;
 
-class fe_Window {
+class Window {
  public:
-  fe_Window(fe_InputHelper& inputHelper) : inputHelper(inputHelper) {};
+  Window(InputHelper& inputHelper) : inputHelper(inputHelper) {};
 
   void init();
 
@@ -21,7 +22,7 @@ class fe_Window {
 
   static void toggleFullscreen(GLFWwindow* window);
 
-  fe_InputHelper& inputHelper;
+  InputHelper& inputHelper;
 
   static void GLFWMouseCallback(GLFWwindow*, double, double);
   static void GLFWKeyCallback(GLFWwindow* win,
@@ -30,3 +31,4 @@ class fe_Window {
                               int action,
                               int mods);
 };
+}  // namespace Fe::Engine

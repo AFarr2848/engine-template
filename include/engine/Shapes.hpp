@@ -10,6 +10,7 @@
 #include <numbers>
 #include <vector>
 #include "engine/Structs.hpp"
+namespace Fe::Engine {
 
 static glm::vec3 midpoint(glm::vec3 vec1, glm::vec3 vec2) {
   glm::vec3 out = glm::vec3(0.0f);
@@ -19,9 +20,9 @@ static glm::vec3 midpoint(glm::vec3 vec1, glm::vec3 vec2) {
   return out;
 }
 
-class fe_Shape {
+class Shape {
  public:
-  std::vector<fe_Vertex> vertices = std::vector<fe_Vertex>();
+  std::vector<Vertex> vertices = std::vector<Vertex>();
   std::vector<uint32_t> indices = std::vector<uint32_t>();
   uint32_t transformIndex;
 
@@ -34,9 +35,9 @@ class fe_Shape {
   glm::vec3 scaleVel = glm::vec3(0.0f);
 };
 
-class fe_Mesh : public fe_Shape {
+class Mesh : public Shape {
  public:
-  fe_Mesh(std::string modelPath) {
+  Mesh(std::string modelPath) {
     this->modelPath = modelPath;
     loadModel();
   }
@@ -52,17 +53,17 @@ class fe_Mesh : public fe_Shape {
   glm::mat4 assimpToGlm(aiMatrix4x4 a);
 };
 
-class fe_Icosahedron : public fe_Shape {
+class Icosahedron : public Shape {
  public:
-  fe_Icosahedron() { makeVerticesAndIndices(); }
+  Icosahedron() { makeVerticesAndIndices(); }
 
  private:
   void makeVerticesAndIndices();
 };
 
-class fe_Icosphere : public fe_Shape {
+class Icosphere : public Shape {
  public:
-  fe_Icosphere(int divisions) {
+  Icosphere(int divisions) {
     float phi = std::numbers::phi;
     float a = 1.0f;
     float b = 1.0f / phi;
@@ -97,9 +98,9 @@ class fe_Icosphere : public fe_Shape {
   void makeTexCoords();
 };
 
-class fe_Cube : public fe_Shape {
+class Cube : public Shape {
  public:
-  fe_Cube() {
+  Cube() {
     vertices = {
         // Front face (Z+)
         {{-0.5f, -0.5f, 0.5f}, {0, 0, 1}, {0, 0}},
@@ -167,21 +168,24 @@ class fe_Cube : public fe_Shape {
 };
 
 // for icosphere creation
-class fe_EdgePair {
+
+class EdgePair {
  public:
   uint32_t i1;
   uint32_t i2;
 
-  bool operator==(const fe_EdgePair& other) const {
+  bool operator==(const EdgePair& other) const {
     return (i1 == other.i1 && i2 == other.i2) ||
            (i1 == other.i2 && i2 == other.i1);
   }
 };
 
+}  // namespace Fe::Engine
+
 namespace std {
 template <>
-struct hash<fe_EdgePair> {
-  size_t operator()(const fe_EdgePair& ep) const {
+struct hash<Fe::Engine::EdgePair> {
+  size_t operator()(const Fe::Engine::EdgePair& ep) const {
     size_t h1 = hash<uint32_t>{}(ep.i1);
     size_t h2 = hash<uint32_t>{}(ep.i2);
     return h1 ^ (h2 << 1);
