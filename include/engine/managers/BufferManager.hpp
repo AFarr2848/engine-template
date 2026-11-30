@@ -7,10 +7,13 @@ class TimingData;
 class VulkanContext;
 class Vertex;
 class WorldData;
+class Light;
 
 class BufferManager {
  public:
   BufferManager(VulkanContext& ctx, TimingData& tim) : ctx(ctx), tim(tim) {}
+
+  void createStagingBuffer();
 
   void createMeshBuffer(std::vector<Vertex> vertices,
                         std::vector<uint32_t> indices);
@@ -22,7 +25,9 @@ class BufferManager {
   void updateWorldBuffer(WorldData data);
 
   void createDeviceAddressBuffer();
-  void createStagingBuffer();
+
+  void createLightBuffer();
+  void updateLightBuffer(std::vector<Light>& lights);
 
   void uploadData(void* data, uint64_t size, vk::raii::Buffer& dstBuffer);
   void uploadData(void* data1,
@@ -66,6 +71,5 @@ class BufferManager {
   vk::raii::DeviceMemory deviceAddressBufferMemory = nullptr;
   vk::raii::DeviceMemory stagingBufferMemory = nullptr;
   vk::raii::DeviceMemory lightBufferMemory = nullptr;
-  size_t transformSize;
 };
 }  // namespace Fe::Engine

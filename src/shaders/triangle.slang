@@ -1,60 +1,38 @@
-struct VertexOutput
-{
-    float4 position : SV_Position;
-    float3 normal;
-    float2 uv       : TEXCOORD0;
-};
+#include "structs.slang"
 
-struct Vertex {
-  float3 position;
-  float pad0;
+struct VertexOutput {
+  float4 position : SV_Position;
   float3 normal;
-  float pad1;
-  float2 uv;
-  float2 pad2;
-
-};
-
-struct WorldData {
-  float4x4 view;
-  float4x4 model;
-  float4x4 proj;
-  float3 cameraPos;
-
-};
-
-struct PushConstants {
-    Vertex* vertexPtr;
-    float4x4* transformPtr;
-    WorldData* worldDataPtr;
-    uint transformIndex;
-    uint vertexOffset;
-    uint texIndex;
+  float2 uv : TEXCOORD0;
 };
 
 [[vk::push_constant]]
-PushConstants pc;
-
+ConstantBuffer<PushConstants> pc;
 
 [shader("vertex")]
-VertexOutput vertexMain(uint vertexID : SV_VertexID)
-{
-    VertexOutput output;
+VertexOutput vertexMain(uint vertexID: SV_VertexID) {
+  VertexOutput output;
+  Addresses buffers = *pc.buffers;
+  WorldData worldData = *buffers.worldDataPtr;
+  float4x4 transform = buffers.transformPtr[pc.transformIndex];
 
-    Vertex v = pc.vertexPtr[vertexID + pc.vertexOffset];
+  Vertex* vertexPtr = buffers.vertexPtr;
 
-    output.position = mul(pc.worldDataPtr.proj, mul(pc.worldDataPtr.view, mul(pc.transformPtr[pc.transformIndex], float4(v.position, 1.0))));
-    output.normal   = v.normal;
-    output.uv = v.uv;
-    
-    return output;
+  Vertex v = vertexPtr[vertexID + pc.vertexOffset];
+
+  output.position =
+      mul(worldData.proj, mul(worldData.view, mul(transform, float4(v.position, 1.0))));
+  output.normal = v.normal;
+  output.uv = v.uv;
+
+  return output;
 }
 
 [vk::binding(0, 0)]
 Sampler2D globalTextures[];
 
 [shader("fragment")]
-float4 fragmentMain(VertexOutput input) : SV_Target
-{
-    return globalTextures[pc.texIndex].Sample(input.uv);
+float4 fragmentMain(VertexOutput input) : SV_Target {
+  return globalTextures[pc.texIndex].Sample(input.uv);
 }
+

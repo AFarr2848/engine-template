@@ -11,9 +11,7 @@ struct Vertex {
 };
 
 struct PushConstants {
-  uint64_t vertBufAddress;
-  uint64_t transformBufAddress;
-  uint64_t worldBufAddress;
+  uint64_t addressBufferAddress;
   uint32_t transformIndex;
   uint32_t vertexOffset;
   uint32_t imageIndex;
@@ -57,7 +55,7 @@ struct FrameContext {
 
 enum LightType : int32_t { POINTLIGHT, SPOTLIGHT, DIRLIGHT };
 
-struct alignas(16) SSBOLight {
+struct alignas(16) Light {
   glm::vec3 pos;
   float _pad0 = 0;
   glm::vec3 dir;

@@ -68,6 +68,7 @@ void Engine::startEngine() {
   bufferMan->createTransformBuffer(sizeof(glm::mat4) *
                                    world->transforms.size());
   bufferMan->createWorldBuffer();
+  bufferMan->createLightBuffer();
   bufferMan->createDeviceAddressBuffer();
 
   std::cout << "Loading textures..." << std::endl;
@@ -177,9 +178,7 @@ void Engine::recordCommandBuffer(uint32_t imageIndex) {
 
     // push constants
     PushConstants pcData = {
-        .vertBufAddress = bufferMan->meshBufferAddress,
-        .transformBufAddress = bufferMan->transformBufferAddress,
-        .worldBufAddress = bufferMan->worldBufferAddress,
+        .addressBufferAddress = bufferMan->deviceAddressBufferAddress,
         .transformIndex = info.transformIndex,
         .vertexOffset = info.vertexOffset,
         .imageIndex = texMan->getTextureIndex(info.material.texture)

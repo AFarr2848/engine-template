@@ -2,11 +2,27 @@
 #include <cstdint>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <vulkan/vulkan.hpp>
+#include "Config.hpp"
 #include "engine/Structs.hpp"
 #include "engine/Timing.hpp"
 #include "engine/VulkanContext.hpp"
 #include "vulkan/vulkan.hpp"
 using namespace Fe::Engine;
+
+void BufferManager::createLightBuffer() {
+  ctx.createBuffer(MAX_LIGHTS * sizeof(Light),
+                   vk::BufferUsageFlagBits::eStorageBuffer |
+                       vk::BufferUsageFlagBits::eShaderDeviceAddress |
+                       vk::BufferUsageFlagBits::eTransferDst,
+                   vk::MemoryPropertyFlagBits::eDeviceLocal,
+                   {.flags = vk::MemoryAllocateFlagBits::eDeviceAddress},
+                   lightBuffer, lightBufferMemory);
+  lightBufferAddress = ctx.device.getBufferAddress({.buffer = lightBuffer});
+}
+
+void BufferManager::updateLightBuffer(std::vector<Light>& lights) {
+  uploadData(lights.data(), sizeof(Light) * lights.size(), lightBuffer);
+}
 
 void BufferManager::createStagingBuffer() {
   ctx.createBuffer(stagingBufferSize, vk::BufferUsageFlagBits::eTransferSrc,
@@ -16,7 +32,11 @@ void BufferManager::createStagingBuffer() {
 }
 
 void BufferManager::createDeviceAddressBuffer() {
-  ctx.createBuffer(sizeof(uint64_t) * 3,
+  std::vector<uint64_t> bufferAddresses = {
+      meshBufferAddress, transformBufferAddress, worldBufferAddress,
+      lightBufferAddress};
+
+  ctx.createBuffer(sizeof(uint64_t) * bufferAddresses.size(),
                    vk::BufferUsageFlagBits::eStorageBuffer |
                        vk::BufferUsageFlagBits::eShaderDeviceAddress |
                        vk::BufferUsageFlagBits::eTransferDst,
@@ -24,10 +44,8 @@ void BufferManager::createDeviceAddressBuffer() {
                    {.flags = vk::MemoryAllocateFlagBits::eDeviceAddress},
                    deviceAddressBuffer, deviceAddressBufferMemory);
 
-  std::vector<uint64_t> bufferAddresses = {
-      meshBufferAddress, transformBufferAddress, worldBufferAddress};
-
-  uploadData(bufferAddresses.data(), sizeof(uint64_t) * 3, deviceAddressBuffer);
+  uploadData(bufferAddresses.data(), sizeof(uint64_t) * bufferAddresses.size(),
+             deviceAddressBuffer);
 
   deviceAddressBufferAddress =
       ctx.device.getBufferAddress({.buffer = deviceAddressBuffer});
@@ -72,11 +90,9 @@ void BufferManager::createTransformBuffer(size_t size) {
                    transformBuffer, transformBufferMemory);
   transformBufferAddress =
       ctx.device.getBufferAddress({.buffer = transformBuffer});
-  transformSize = size;
 }
 
 void BufferManager::updateTransformBuffer(std::vector<glm::mat4>& transforms) {
-  assert(sizeof(glm::mat4) * transforms.size() == transformSize);
   uploadData(transforms.data(), sizeof(glm::mat4) * transforms.size(),
              transformBuffer);
 }

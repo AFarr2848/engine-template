@@ -1,14 +1,4 @@
-enum LightType : int32_t { POINTLIGHT, SPOTLIGHT, DIRLIGHT };
-
-struct Light {
-  float3 pos;
-  float3 dir;
-  float3 color;
-  LightType type;
-  float brightness;
-  float param1;
-  float param2;
-};
+#include "structs.slang"
 
 struct VertexOutput {
   float4 position : SV_Position;
@@ -16,43 +6,22 @@ struct VertexOutput {
   float2 uv : TEXCOORD0;
 };
 
-struct Vertex {
-  float3 position;
-  float pad0;
-  float3 normal;
-  float pad1;
-  float2 uv;
-  float2 pad2;
-};
-
-struct WorldData {
-  float4x4 view;
-  float4x4 model;
-  float4x4 proj;
-  float3 cameraPos;
-};
-
-struct PushConstants {
-  Vertex* vertexPtr;
-  float4x4* transformPtr;
-  WorldData* worldDataPtr;
-  uint transformIndex;
-  uint vertexOffset;
-  uint texIndex;
-};
-
-[[vk::push_constant]]
-PushConstants pc;
+[vk::push_constant]
+ConstantBuffer<PushConstants> pc;
 
 [shader("vertex")]
 VertexOutput vertexMain(uint vertexID: SV_VertexID) {
   VertexOutput output;
+  Addresses buffers = *pc.buffers;
+  WorldData worldData = *buffers.worldDataPtr;
+  float4x4 transform = buffers.transformPtr[pc.transformIndex];
 
-  Vertex v = pc.vertexPtr[vertexID + pc.vertexOffset];
+  Vertex* vertexPtr = buffers.vertexPtr;
 
-  output.position = mul(
-      pc.worldDataPtr.proj,
-      mul(pc.worldDataPtr.view, mul(pc.transformPtr[pc.transformIndex], float4(v.position, 1.0))));
+  Vertex v = vertexPtr[vertexID + pc.vertexOffset];
+
+  output.position =
+      mul(worldData.proj, mul(worldData.view, mul(transform, float4(v.position, 1.0))));
   output.normal = v.normal;
   output.uv = v.uv;
 
