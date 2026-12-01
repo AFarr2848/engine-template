@@ -15,6 +15,7 @@ struct PushConstants {
   uint32_t transformIndex;
   uint32_t vertexOffset;
   uint32_t imageIndex;
+  uint32_t numLights;
 };
 
 struct Material {
@@ -43,6 +44,14 @@ struct WorldData {
   glm::mat4 model;
   glm::mat4 proj;
   glm::vec3 cameraPos;
+
+  // lighting params
+  float ambientStrength;
+  float diffuseStrength;
+  float specularStrength;
+  float attConstant;
+  float attLinear;
+  float attQuadratic;
 };
 
 struct FrameContext {
@@ -57,13 +66,12 @@ enum LightType : int32_t { POINTLIGHT, SPOTLIGHT, DIRLIGHT };
 
 struct alignas(16) Light {
   glm::vec3 pos;
-  float _pad0 = 0;
-  glm::vec3 dir;
-  float _pad1;
-  glm::vec3 color;
-  int32_t type;
   float param1 = 0;
+  glm::vec3 dir;
   float param2 = 0;
+  glm::vec3 color;
+  float param3 = 0;
+  int32_t type;
 };
 
 }  // namespace Fe::Engine

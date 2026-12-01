@@ -44,6 +44,12 @@ void Engine::startEngine() {
   texMan->addTextureFromColor(glm::vec3(1.0f, 0.0f, 0.0f), "red");
 
   std::cout << "Loading shader modules..." << std::endl;
+  shaderMan->loadShaderModule("phong_vert", "build/shaders/phong_vert.spv",
+                              vk::ShaderStageFlagBits::eVertex,
+                              texMan->texSetLayout);
+  shaderMan->loadShaderModule("phong_frag", "build/shaders/phong_frag.spv",
+                              vk::ShaderStageFlagBits::eFragment,
+                              texMan->texSetLayout);
   shaderMan->loadShaderModule(
       "triangle_vert", "build/shaders/triangle_vert.spv",
       vk::ShaderStageFlagBits::eVertex, texMan->texSetLayout);
@@ -73,6 +79,9 @@ void Engine::startEngine() {
 
   std::cout << "Loading textures..." << std::endl;
   ctx->createPipelineLayout(texMan->texSetLayout);
+
+  assert(sizeof(PushConstants) <= 128 &&
+         "Push constants size exceeds 128 bytes");
 }
 
 void Engine::run() {
@@ -92,6 +101,8 @@ void Engine::run() {
     world->processInput(frameContext);
     world->transformShapes();
     WorldData worldData = world->getWorldData(frameContext);
+    auto lights = world->getLightData();
+    bufferMan->updateLightBuffer(lights);
 
     bufferMan->updateTransformBuffer(world->transforms);
     bufferMan->updateWorldBuffer(worldData);
@@ -181,7 +192,8 @@ void Engine::recordCommandBuffer(uint32_t imageIndex) {
         .addressBufferAddress = bufferMan->deviceAddressBufferAddress,
         .transformIndex = info.transformIndex,
         .vertexOffset = info.vertexOffset,
-        .imageIndex = texMan->getTextureIndex(info.material.texture)
+        .imageIndex = texMan->getTextureIndex(info.material.texture),
+        .numLights = 1
 
     };
     cmd.pushConstants(

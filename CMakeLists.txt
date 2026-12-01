@@ -64,6 +64,10 @@ file(MAKE_DIRECTORY ${SHADER_OUT_DIR})
 set(SHADER_SOURCES
     ${SHADER_DIR}/triangle.slang
     ${SHADER_DIR}/normals.slang
+    ${SHADER_DIR}/phong.slang
+)
+set(SHADER_DEP
+    ${SHADER_DIR}/structs.slang
 )
 
 set(SHADER_BINARIES "")
@@ -85,6 +89,7 @@ foreach(SHADER ${SHADER_SOURCES})
                 -fvk-use-entrypoint-name
                 -o ${VERT_OUTPUT}
         DEPENDS ${SHADER}
+        DEPENDS ${SHADER_DEP}
         COMMENT "Compiling Vrt ${SHADER_NAME}.slang → ${SHADER_NAME}_vert.spv"
         VERBATIM
     )
@@ -100,6 +105,7 @@ foreach(SHADER ${SHADER_SOURCES})
                 -fvk-use-entrypoint-name
                 -o ${FRAG_OUTPUT}
         DEPENDS ${SHADER}
+        DEPENDS ${SHADER_DEP}
         COMMENT "Compiling Frg ${SHADER_NAME}.slang → ${SHADER_NAME}_frag.spv"
         VERBATIM
     )

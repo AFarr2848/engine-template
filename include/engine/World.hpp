@@ -25,6 +25,7 @@ class World {
                    std::vector<DrawInfo>& drawInfos);
 
   WorldData getWorldData(FrameContext frameContext);
+  std::vector<Light> getLightData();
 
   void processInput(FrameContext frameContext);
 

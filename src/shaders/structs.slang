@@ -9,10 +9,19 @@ struct Vertex {
 };
 
 struct WorldData {
+  // camera and view params
   float4x4 view;
   float4x4 model;
   float4x4 proj;
   float3 cameraPos;
+
+  // lighting params
+  float ambientStrength;
+  float diffuseStrength;
+  float specularStrength;
+  float attConstant;
+  float attLinear;
+  float attQuadratic;
 };
 
 struct Addresses {
@@ -27,15 +36,17 @@ struct PushConstants {
   uint transformIndex;
   uint vertexOffset;
   uint texIndex;
+  uint numLights;
 };
 
 enum LightType : int32_t { POINTLIGHT, SPOTLIGHT, DIRLIGHT };
 
 struct Light {
   float3 pos;
-  float3 dir;
-  float3 color;
-  LightType type;
   float param1;
+  float3 dir;
   float param2;
+  float3 color;
+  float param3;
+  LightType type;
 };

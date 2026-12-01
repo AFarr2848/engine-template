@@ -59,6 +59,17 @@ void World::prepareDraw(std::vector<Vertex>& vertices,
   }
 }
 
+std::vector<Light> World::getLightData() {
+  std::vector<Light> lights = {};
+  lights.push_back({
+      .pos = glm::vec3(0.0f, 0.0f, 0.0f),
+      .color = glm::vec3(5.0f, 5.0f, 5.0f),
+      .type = LightType::POINTLIGHT,
+
+  });
+  return lights;
+}
+
 WorldData World::getWorldData(FrameContext frameContext) {
   WorldData worldData = {.view = camera.GetViewMatrix(),
                          .model = glm::mat4(1.0f),
@@ -67,7 +78,14 @@ WorldData World::getWorldData(FrameContext frameContext) {
                              static_cast<float>(frameContext.screenWidth) /
                                  static_cast<float>(frameContext.screenHeight),
                              1000.0f, 0.1f),
-                         .cameraPos = camera.Position
+                         .cameraPos = camera.Position,
+
+                         .ambientStrength = 0.1f,
+                         .diffuseStrength = 1.0f,
+                         .specularStrength = 0.5f,
+                         .attConstant = 1.0f,
+                         .attLinear = 0.09f,
+                         .attQuadratic = 0.032f
 
   };
   worldData.proj[1][1] *= -1;
@@ -78,9 +96,9 @@ WorldData World::getWorldData(FrameContext frameContext) {
 void World::createShapes() {
   glm::mat4 id = glm::mat4(1.0f);
 
-  addShape({Cube()}, id, {.shader = "triangle", .texture = "rainbow.png"});
+  addShape({Cube()}, id, {.shader = "phong", .texture = "rainbow.png"});
   addShape({Cube()}, glm::translate(id, glm::vec3(2.0f, 2.0f, 2.0f)),
            {.shader = "normals", .texture = "red"});
   addShape(Icosphere(3), glm::translate(id, glm::vec3(-2.0f, -2.0f, -2.0f)),
-           {.shader = "triangle", .texture = "earth.png"});
+           {.shader = "phong", .texture = "earth.png"});
 }
