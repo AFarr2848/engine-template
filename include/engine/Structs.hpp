@@ -32,7 +32,7 @@ struct DrawInfo {
 };
 
 struct Texture {
-  std::string name;
+  uint32_t textureIndex;
   vk::raii::Image image = nullptr;
   vk::raii::DeviceMemory memory = nullptr;
   vk::raii::ImageView view = nullptr;

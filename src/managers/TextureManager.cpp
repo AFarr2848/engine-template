@@ -18,11 +18,13 @@ using namespace Fe::Engine;
 void TextureManager::loadTextures() {
   for (const auto& entry :
        std::filesystem::directory_iterator("./assets/textures")) {
-    Texture tex = {.name = entry.path().filename().string()};
+    std::string name = entry.path().filename().string();
+    textures[name] = {.textureIndex = static_cast<uint32_t>(textures.size())};
+    Texture& tex = textures.at(name);
+
     createTextureSampler(tex);
     createTextureImage(tex, entry.path(), glm::vec3(1.0f, 0, 1.0f));
     createTextureImageView(tex);
-    textures.push_back(std::move(tex));
   }
   createTexDscSetLayout();
   createTexDscPool();
@@ -76,7 +78,7 @@ void TextureManager::createTextureImage(Texture& tex,
   } else {
     texWidth = 1;
     texHeight = 1;
-    pixels = fallbackPixels;  // Point to local array
+    pixels = fallbackPixels;
   }
 
   if (!pixels) {
@@ -173,12 +175,12 @@ void TextureManager::createTexDscPool() {
 }
 
 void TextureManager::addTextureFromColor(glm::vec3 color, std::string name) {
-  Texture tex = {.name = name};
+  textures[name] = {.textureIndex = static_cast<uint32_t>(textures.size())};
+  Texture& tex = textures.at(name);
   createTextureSampler(tex);
   createTextureImage(tex, "", color);
   createTextureImageView(tex);
   updateTexDscSet(tex);
-  textures.push_back(std::move(tex));
 }
 
 void TextureManager::updateTexDscSet(Texture& tex) {
@@ -190,7 +192,7 @@ void TextureManager::updateTexDscSet(Texture& tex) {
   vk::WriteDescriptorSet write = {
       .dstSet = texDscSet,
       .dstBinding = 0,
-      .dstArrayElement = static_cast<uint32_t>(textures.size()),
+      .dstArrayElement = static_cast<uint32_t>(tex.textureIndex),
       .descriptorCount = 1,
       .descriptorType = vk::DescriptorType::eCombinedImageSampler,
       .pImageInfo = &imageInfo};
@@ -199,12 +201,11 @@ void TextureManager::updateTexDscSet(Texture& tex) {
 }
 
 uint32_t TextureManager::getTextureIndex(std::string str) {
-  for (int i = 0; i < textures.size(); i++) {
-    if (textures[i].name == str)
-      return i;
+  try {
+    return textures.at(str).textureIndex;
+  } catch (std::out_of_range& e) {
+    throw std::runtime_error("Texture not found: " + str);
   }
-  throw std::runtime_error("ERROR - Requested texture \"" + str +
-                           "\" not found!");
 }
 
 void TextureManager::createTexDscSet() {
@@ -223,10 +224,11 @@ void TextureManager::createTexDscSet() {
   std::vector<vk::WriteDescriptorSet> writes;
   imageInfos.reserve(textures.size());
   writes.reserve(textures.size());
-  for (int i = 0; i < textures.size(); i++) {
+  int i = 0;
+  for (auto& [key, value] : textures) {
     vk::DescriptorImageInfo imageInfo = {
-        .sampler = textures[i].sampler,
-        .imageView = textures[i].view,
+        .sampler = value.sampler,
+        .imageView = value.view,
         .imageLayout = vk::ImageLayout::eShaderReadOnlyOptimal};
 
     imageInfos.push_back(imageInfo);
@@ -234,10 +236,11 @@ void TextureManager::createTexDscSet() {
     writes.push_back(
         {.dstSet = texDscSet,
          .dstBinding = 0,
-         .dstArrayElement = static_cast<uint32_t>(i),
+         .dstArrayElement = static_cast<uint32_t>(value.textureIndex),
          .descriptorCount = 1,
          .descriptorType = vk::DescriptorType::eCombinedImageSampler,
          .pImageInfo = &imageInfos[i]});
+    i++;
   }
   ctx.device.updateDescriptorSets(writes, nullptr);
 }

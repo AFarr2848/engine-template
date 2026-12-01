@@ -96,7 +96,7 @@ WorldData World::getWorldData(FrameContext frameContext) {
 void World::createShapes() {
   glm::mat4 id = glm::mat4(1.0f);
 
-  addShape({Cube()}, id, {.shader = "phong", .texture = "rainbow.png"});
+  addShape({Cube()}, id, {.shader = "triangle", .texture = "rainbow.png"});
   addShape({Cube()}, glm::translate(id, glm::vec3(2.0f, 2.0f, 2.0f)),
            {.shader = "normals", .texture = "red"});
   addShape(Icosphere(3), glm::translate(id, glm::vec3(-2.0f, -2.0f, -2.0f)),

@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <map>
 #include "engine/Structs.hpp"
 namespace Fe::Engine {
 
@@ -23,7 +24,7 @@ class TextureManager {
   VulkanContext& ctx;
   TimingData& tim;
 
-  std::vector<Texture> textures;
+  std::map<std::string, Texture> textures;
 
   void createTexDscSetLayout();
   void createTexDscPool();
