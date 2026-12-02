@@ -45,3 +45,6 @@ build/
 .cache/
 CMakeFile/
 vcpkg_installed/
+
+assets/map
+assets/midtown

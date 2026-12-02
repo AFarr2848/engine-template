@@ -1,45 +1,53 @@
-#include <assimp/matrix4x4.h>
+#include "engine/MeshLoader.hpp"
 #include <assimp/postprocess.h>
-#include <sys/types.h>
+#include <assimp/Importer.hpp>
 #include <glm/ext/matrix_transform.hpp>
-#include <glm/fwd.hpp>
 #include <iostream>
+#include <stdexcept>
 #include "engine/Shapes.hpp"
 using namespace Fe::Engine;
 
-void Mesh::loadModel() {
+std::vector<Mesh> MeshLoader::loadMap(const std::string& path) {
   Assimp::Importer import;
   const aiScene* scene =
-      import.ReadFile(modelPath, aiProcess_Triangulate | aiProcess_FlipUVs);
+      import.ReadFile(path, aiProcess_Triangulate | aiProcess_FlipUVs);
   if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE ||
       !scene->mRootNode) {
-    std::cout << "ERROR::ASSIMP::" << import.GetErrorString() << std::endl;
-    return;
+    throw std::runtime_error(import.GetErrorString());
   }
-
-  processNode(scene->mRootNode, scene, glm::mat4(1.0f));
+  std::vector<Mesh> meshes;
+  glm::mat4 root = glm::scale(glm::mat4(1.0f), glm::vec3(0.0254f));
+  processNode(scene->mRootNode, scene, root, meshes);
+  return meshes;
 }
 
-void Mesh::processNode(aiNode* node,
-                       const aiScene* scene,
-                       glm::mat4 parentTransform) {
+void MeshLoader::processNode(aiNode* node,
+                             const aiScene* scene,
+                             glm::mat4 parentTransform,
+                             std::vector<Mesh>& meshes) {
   glm::mat4 nodeTransform =
       parentTransform * assimpToGlm(node->mTransformation);
+  glm::vec3 t = glm::vec3(nodeTransform[3]);
+  std::cout << "node '" << node->mName.C_Str()
+            << "' meshes=" << node->mNumMeshes
+            << " children=" << node->mNumChildren << " pos=(" << t.x << ", "
+            << t.y << ", " << t.z << ")\n";
 
   for (unsigned int i = 0; i < node->mNumMeshes; i++) {
     aiMesh* m = scene->mMeshes[node->mMeshes[i]];
-    processMesh(m, scene, nodeTransform);
+    meshes.push_back(processMesh(m, scene, nodeTransform));
   }
 
   for (unsigned int i = 0; i < node->mNumChildren; i++) {
-    processNode(node->mChildren[i], scene, nodeTransform);
+    processNode(node->mChildren[i], scene, nodeTransform, meshes);
   }
 }
 
-void Mesh::processMesh(aiMesh* mesh,
-                       const aiScene* scene,
-                       const glm::mat4 transform) {
-  uint32_t vertexOffset = static_cast<uint32_t>(vertices.size());
+Mesh MeshLoader::processMesh(aiMesh* mesh,
+                             const aiScene* scene,
+                             const glm::mat4 transform) {
+  Mesh newMesh;
+  newMesh.modelPath = mesh->mName.C_Str();
 
   for (unsigned int i = 0; i < mesh->mNumVertices; i++) {
     Vertex vertex;
@@ -51,7 +59,8 @@ void Mesh::processMesh(aiMesh* mesh,
     if (mesh->HasNormals()) {
       glm::vec3 normal = glm::vec3(mesh->mNormals[i].x, mesh->mNormals[i].y,
                                    mesh->mNormals[i].z);
-      vertex.normal = glm::normalize(glm::mat3(transform) * normal);
+      glm::mat3 normalMat = glm::transpose(glm::inverse(glm::mat3(transform)));
+      vertex.normal = glm::normalize(normalMat * normal);
     }
     if (mesh->mTextureCoords[0]) {
       glm::vec2 vec = {
@@ -76,14 +85,16 @@ void Mesh::processMesh(aiMesh* mesh,
     } else
       vertex.uv = glm::vec2(0.0f, 0.0f);
 
-    vertices.push_back(vertex);
+    newMesh.vertices.push_back(vertex);
   }
 
   for (unsigned int i = 0; i < mesh->mNumFaces; i++) {
     aiFace face = mesh->mFaces[i];
     for (unsigned int j = 0; j < face.mNumIndices; j++)
-      indices.push_back(face.mIndices[j] + vertexOffset);
+      newMesh.indices.push_back(face.mIndices[j]);
   }
+  return newMesh;
+
   /*
   // process materials
   aiMaterial *material = scene->mMaterials[mesh->mMaterialIndex];
@@ -116,9 +127,8 @@ void Mesh::processMesh(aiMesh* mesh,
   */
 }
 
-glm::mat4 Mesh::assimpToGlm(aiMatrix4x4 a) {
-  glm::mat4 glm = glm::mat4(
+glm::mat4 MeshLoader::assimpToGlm(aiMatrix4x4 a) {
+  return glm::mat4(
       glm::vec4(a.a1, a.b1, a.c1, a.d1), glm::vec4(a.a2, a.b2, a.c2, a.d2),
       glm::vec4(a.a3, a.b3, a.c3, a.d3), glm::vec4(a.a4, a.b4, a.c4, a.d4));
-  return glm;
 }

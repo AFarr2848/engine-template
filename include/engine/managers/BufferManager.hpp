@@ -71,5 +71,10 @@ class BufferManager {
   vk::raii::DeviceMemory deviceAddressBufferMemory = nullptr;
   vk::raii::DeviceMemory stagingBufferMemory = nullptr;
   vk::raii::DeviceMemory lightBufferMemory = nullptr;
+
+  void uploadChunkedRange(const void* srcData,
+                          uint64_t totalSize,
+                          uint64_t dstBaseOffset,
+                          vk::Buffer dstBuffer);
 };
 }  // namespace Fe::Engine

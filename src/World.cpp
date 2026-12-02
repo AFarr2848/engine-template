@@ -101,4 +101,8 @@ void World::createShapes() {
            {.shader = "normals", .texture = "red"});
   addShape(Icosphere(3), glm::translate(id, glm::vec3(-2.0f, -2.0f, -2.0f)),
            {.shader = "phong", .texture = "earth.png"});
+  auto meshes = meshLoader.loadMap("assets/midtown/world.gltf");
+  for (auto& mesh : meshes) {
+    addShape(mesh, id, {.shader = "normals", .texture = "red"});
+  }
 }

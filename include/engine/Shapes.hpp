@@ -37,13 +37,11 @@ class Shape {
 
 class Mesh : public Shape {
  public:
-  Mesh(std::string modelPath) {
-    this->modelPath = modelPath;
-    loadModel();
-  }
+  Mesh() {}
+
+  std::string modelPath;
 
  private:
-  std::string modelPath;
   void loadModel();
 
   void processMesh(aiMesh* mesh,

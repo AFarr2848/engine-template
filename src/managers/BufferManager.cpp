@@ -117,39 +117,54 @@ void BufferManager::createMeshBuffer(std::vector<Vertex> vertices,
   meshBufferAddress = ctx.device.getBufferAddress({.buffer = meshBuffer});
 }
 
+void BufferManager::uploadChunkedRange(const void* srcData,
+                                       uint64_t totalSize,
+                                       uint64_t dstBaseOffset,
+                                       vk::Buffer dstBuffer) {
+  if (totalSize == 0 || srcData == nullptr) {
+    return;
+  }
+
+  const auto* srcBytes = static_cast<const uint8_t*>(srcData);
+  uint64_t offset = 0;
+
+  while (offset < totalSize) {
+    uint64_t chunkSize = fmin(stagingBufferSize, totalSize - offset);
+
+    void* mappedData = ctx.device.mapMemory2({
+        .memory = stagingBufferMemory,
+        .offset = 0,
+        .size = chunkSize,
+    });
+
+    std::memcpy(mappedData, srcBytes + offset, static_cast<size_t>(chunkSize));
+    ctx.device.unmapMemory2({.memory = stagingBufferMemory});
+
+    vk::BufferCopy2 copyRegion{
+        .srcOffset = 0,
+        .dstOffset = dstBaseOffset + offset,
+        .size = chunkSize,
+    };
+
+    vk::CopyBufferInfo2 copyInfo{
+        .srcBuffer = stagingBuffer,
+        .dstBuffer = dstBuffer,
+        .regionCount = 1,
+        .pRegions = &copyRegion,
+    };
+
+    auto cmd = tim.beginSingleTimeCommands();
+    cmd->copyBuffer2(copyInfo);
+    tim.endSingleTimeCommands(*cmd);
+
+    offset += chunkSize;
+  }
+}
+
 void BufferManager::uploadData(void* data,
                                uint64_t size,
                                vk::raii::Buffer& dstBuffer) {
-  assert(size <= stagingBufferSize);
-
-  void* mappedData = ctx.device.mapMemory2({
-      .memory = stagingBufferMemory,
-      .offset = 0,
-      .size = size,
-  });
-
-  memcpy(mappedData, data, size);
-
-  vk::BufferCopy2 copyRegion{};
-  copyRegion.sType = vk::StructureType::eBufferCopy2;
-  copyRegion.pNext = nullptr;
-  copyRegion.srcOffset = 0;
-  copyRegion.dstOffset = 0;
-  copyRegion.size = size;
-
-  vk::CopyBufferInfo2 copyInfo{};
-  copyInfo.sType = vk::StructureType::eCopyBufferInfo2;
-  copyInfo.pNext = nullptr;
-  copyInfo.srcBuffer = *stagingBuffer;
-  copyInfo.dstBuffer = *dstBuffer;
-  copyInfo.regionCount = 1;
-  copyInfo.pRegions = &copyRegion;
-
-  auto cmd = tim.beginSingleTimeCommands();
-  cmd->copyBuffer2(copyInfo);
-  tim.endSingleTimeCommands(*cmd);
-
-  ctx.device.unmapMemory2({.memory = stagingBufferMemory});
+  uploadChunkedRange(data, size, 0, *dstBuffer);
 }
 
 void BufferManager::uploadData(void* data1,
@@ -157,36 +172,6 @@ void BufferManager::uploadData(void* data1,
                                uint64_t size1,
                                uint64_t size2,
                                vk::raii::Buffer& dstBuffer) {
-  assert(size1 + size2 <= stagingBufferSize);
-
-  void* mappedData = ctx.device.mapMemory2({
-      .memory = stagingBufferMemory,
-      .offset = 0,
-      .size = size1 + size2,
-  });
-
-  memcpy(mappedData, data1, size1);
-  void* secondDest = static_cast<char*>(mappedData) + size1;
-  memcpy(secondDest, data2, size2);
-
-  vk::BufferCopy2 copyRegion{};
-  copyRegion.sType = vk::StructureType::eBufferCopy2;
-  copyRegion.pNext = nullptr;
-  copyRegion.srcOffset = 0;
-  copyRegion.dstOffset = 0;
-  copyRegion.size = size1 + size2;
-
-  vk::CopyBufferInfo2 copyInfo{};
-  copyInfo.sType = vk::StructureType::eCopyBufferInfo2;
-  copyInfo.pNext = nullptr;
-  copyInfo.srcBuffer = *stagingBuffer;
-  copyInfo.dstBuffer = *dstBuffer;
-  copyInfo.regionCount = 1;
-  copyInfo.pRegions = &copyRegion;
-
-  auto cmd = tim.beginSingleTimeCommands();
-  cmd->copyBuffer2(copyInfo);
-  tim.endSingleTimeCommands(*cmd);
-
-  ctx.device.unmapMemory2({.memory = stagingBufferMemory});
+  uploadChunkedRange(data1, size1, 0, *dstBuffer);
+  uploadChunkedRange(data2, size2, size1, *dstBuffer);
 }

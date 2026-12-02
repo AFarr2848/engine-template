@@ -19,6 +19,7 @@ add_executable(FeEngine
   src/World.cpp
   src/InputHelper.cpp
   src/Platonics.cpp
+  src/MeshLoader.cpp
 )
 
 find_package(Vulkan REQUIRED)

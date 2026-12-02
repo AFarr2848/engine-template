@@ -1,6 +1,7 @@
 #pragma once
 #include "engine/Camera.hpp"
 #include "engine/InputHelper.hpp"
+#include "engine/MeshLoader.hpp"
 #include "engine/Shapes.hpp"
 #include "engine/Structs.hpp"
 namespace Fe::Engine {
@@ -32,6 +33,7 @@ class World {
  private:
   std::vector<std::pair<Shape, Material>> shapes;
   Camera camera;
+  MeshLoader meshLoader;
   InputHelper& inputHelper;
 
   void createShapes();
